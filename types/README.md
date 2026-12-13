@@ -1,7 +1,8 @@
 # @enonic-types/lib-mustache
 
 TypeScript declarations for [lib-mustache](https://github.com/enonic/lib-mustache), the Enonic XP
-Mustache library. They are published with every release, so the version matches the jar.
+Mustache library. They are generated from the library source on every release, so the version
+matches the jar.
 
 ## Setup
 
