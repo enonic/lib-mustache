@@ -97,6 +97,36 @@ Output:
 
 ----
 
+=== Partials
+
+Use a partial to render each fruit with a separate template.
+In `view/fruit.html`, include the partial by name inside the section.
+
+[source,html]
+----
+{{#fruits}}
+    {{>fruit}}
+{{/fruits}}
+----
+
+The partial `view/fruit-row.html` has access to the current fruit.
+
+[source,html]
+----
+<div>{{name}} ({{color}})</div>
+----
+
+Pass the resolved resource for each partial as the third argument to `render`.
+
+[source,js]
+----
+var result = mustacheLib.render(view, model, {
+    fruit: resolve('view/fruit-row.html')
+});
+----
+
+The mapping applies to this render only. Nested partials use the same mapping.
+
 == API
 
 The following function is defined in this library.
@@ -109,3 +139,4 @@ Renders a template by expanding its tags using the provided values.
 
 * `view` (_object_) Location of the template. Use resolve(..) to resolve a template.
 * `model` (_object_) Model used to render the template.
+* `partials` (_object_, optional) Maps partial names to template resources returned by `resolve(...)`.

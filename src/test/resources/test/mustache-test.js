@@ -23,6 +23,20 @@ exports.testRender = function () {
     assertHtmlEquals('view/test-result.html', result);
 };
 
+exports.testRenderWithPartials = function () {
+    var result = mustache.render(resolve('view/with-partials.html'), {
+        fruits: [
+            { name: 'Apple', color: 'Red' },
+            { name: 'Pear', color: 'Green' }
+        ]
+    }, {
+        fruit: resolve('view/fruit-row.html'),
+        details: resolve('view/fruit-details.html')
+    });
+
+    assertHtmlEquals('view/test-result.html', result);
+};
+
 exports.testExamples = function () {
     testInstance.runScript('/lib/examples/mustache/render.js')
 };

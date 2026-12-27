@@ -26,6 +26,7 @@ interface FruitPage {
 
 const page: FruitPage = { fruits: [{ name: 'Apple', color: 'Red' }] };
 export const fromInterface: string = render(view, page);
+export const withPartials: string = render(view, page, { fruit: resolve('view/fruit-row.html') });
 
 // Each rejection can fail for one reason only, so its directive cannot be satisfied by an unrelated error
 
@@ -37,6 +38,9 @@ render('view/fruit.html');
 
 // @ts-expect-error the model is an object of values, not a primitive
 render(view, 42);
+
+// @ts-expect-error partials must be resolved resources
+render(view, page, { fruit: 'view/fruit-row.html' });
 
 // @ts-expect-error render returns the rendered markup, not a number
 export const notANumber: number = render(view);
