@@ -1,5 +1,6 @@
 package com.enonic.lib.mustache;
 
+import java.io.Reader;
 import java.util.Map;
 
 import com.google.common.collect.Maps;
@@ -18,6 +19,8 @@ import com.enonic.xp.trace.Tracer;
 public final class MustacheProcessor
 {
     private final Mustache.Compiler compiler;
+
+    private final Map<String, ResourceKey> partials = Maps.newHashMap();
 
     private ResourceKey view;
 
@@ -38,6 +41,11 @@ public final class MustacheProcessor
     public void setModel( final ScriptValue model )
     {
         this.model = model;
+    }
+
+    public void addPartial( final String name, final ResourceKey resource )
+    {
+        this.partials.put( name, resource );
     }
 
     public String process()
@@ -75,10 +83,21 @@ public final class MustacheProcessor
     private String doExecute()
     {
         final Resource resource = resourceService.getResource( this.view );
-        final Template template = this.compiler.compile( resource.readString() );
+        final Mustache.Compiler compiler = this.partials.isEmpty() ? this.compiler : this.compiler.withLoader( this::loadPartial );
+        final Template template = compiler.compile( resource.readString() );
 
         final Map<String, Object> map = this.model != null ? this.model.getMap() : Maps.newHashMap();
         return template.execute( map );
+    }
+
+    private Reader loadPartial( final String name )
+    {
+        final ResourceKey key = this.partials.get( name );
+        if ( key == null )
+        {
+            throw new MustacheException( "Unknown partial: " + name );
+        }
+        return this.resourceService.getResource( key ).openReader();
     }
 
     private RuntimeException handleError( final RuntimeException e )

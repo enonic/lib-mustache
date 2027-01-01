@@ -32,6 +32,8 @@ interface MustacheProcessor {
 
     setModel(model: ScriptValue | null): void;
 
+    addPartial(name: string, resource: ResourceKey): void;
+
     process(): string;
 }
 
@@ -47,11 +49,17 @@ const service = __.newBean<MustacheService>('com.enonic.lib.mustache.MustacheSer
  * @param view - Location of the view. Use `resolve(...)` to resolve a view.
  * @param model - Model that is passed to the view. Omitted or `undefined` renders against an
  *   empty model rather than failing.
+ * @param partials - Maps partial names such as `fruit` in `{{>fruit}}` to resources from `resolve(...)`.
  * @returns The rendered output.
  */
-export function render(view: ResourceKey, model?: object): string {
+export function render(view: ResourceKey, model?: object, partials?: Record<string, ResourceKey>): string {
     const processor = service.newProcessor();
     processor.setView(view);
     processor.setModel(__.toScriptValue(model));
+    if (partials) {
+        Object.keys(partials).forEach((name) => {
+            processor.addPartial(name, partials[name]);
+        });
+    }
     return processor.process();
 }
